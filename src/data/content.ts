@@ -59,7 +59,6 @@ export const exhibits: Exhibit[] = [
     color: "#E38B6C",
     lines: [
       "React PWA로 7주 안에 웹뷰 배포 — 기한에 맞춘 기술 선택.",
-      "lerp 물결 애니메이션으로 남은 금액을 직관적으로 시각화.",
       "Chart.js 도넛·D3 버블 차트로 소비 패턴과 잔액 통계 분석.",
       "OpenAI API로 개인화 적금 추천.",
       "SSAFY 특화 프로젝트 베스트 멤버.",
