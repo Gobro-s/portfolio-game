@@ -1,0 +1,287 @@
+/* 픽셀 게임 UI — 본 포트폴리오(portfolio-web)의 코발트 블루 팔레트를 잇는다.
+   한글 조판 원칙 동일: keep-all, 이탤릭 금지. */
+:root {
+  --bg: #10141f;
+  --panel: #1a2233;
+  --line: #2c3a58;
+  --text: #eef1f8;
+  --dim: #9aa6bd;
+  --accent: #5b7cff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Galmuri11", "Galmuri9", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  pointer-events: none;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+#hud-title {
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+#hud-hint {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+#prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  background: rgba(16, 20, 31, 0.92);
+  border: 2px solid var(--accent);
+  padding: 8px 14px;
+  font-size: 14px;
+  pointer-events: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- 터치 UI ---------- */
+#touch-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#joystick {
+  position: absolute;
+  left: 24px;
+  bottom: 28px;
+  width: 112px;
+  height: 112px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: auto;
+}
+
+#joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+}
+
+#touch-interact {
+  position: absolute;
+  right: 28px;
+  bottom: 44px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: rgba(91, 124, 255, 0.25);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 22px;
+  pointer-events: auto;
+}
+
+/* ---------- 프로젝트 패널 ---------- */
+#panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 14, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+}
+
+#panel {
+  width: min(560px, 100%);
+  max-height: min(78vh, 640px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--panel);
+  border: 3px solid var(--panel-accent, var(--accent));
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45);
+  padding: 22px 24px 26px;
+}
+
+#panel .panel-no {
+  font-size: 12px;
+  color: var(--panel-accent, var(--accent));
+  letter-spacing: 2px;
+}
+
+#panel h2 {
+  margin-top: 6px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+#panel .panel-tagline {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--dim);
+  line-height: 1.6;
+}
+
+#panel .panel-meta {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--dim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+#panel ul {
+  margin-top: 14px;
+  list-style: none;
+}
+
+#panel li {
+  font-size: 14px;
+  line-height: 1.7;
+  padding-left: 14px;
+  position: relative;
+}
+
+#panel li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: var(--panel-accent, var(--accent));
+}
+
+#panel .panel-links {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#panel .panel-links a {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 2px solid var(--panel-accent, var(--accent));
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+#panel .panel-links a:hover {
+  background: var(--panel-accent, var(--accent));
+  color: #10141f;
+}
+
+#panel .panel-close {
+  margin-top: 18px;
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 2px solid var(--line);
+  color: var(--dim);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#panel .panel-close:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+/* ---------- 인트로 ---------- */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 35%, #1b2438, #10141f 70%);
+  text-align: center;
+  padding: 24px;
+}
+
+#intro h1 {
+  font-size: clamp(34px, 8vw, 64px);
+  letter-spacing: 4px;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.5), 0 0 24px rgba(91, 124, 255, 0.35);
+}
+
+#intro .intro-sub {
+  font-size: 16px;
+  color: var(--accent);
+}
+
+#intro .intro-desc {
+  font-size: 14px;
+  color: var(--dim);
+  line-height: 1.7;
+}
+
+#intro-start {
+  margin-top: 10px;
+  padding: 14px 38px;
+  font-family: inherit;
+  font-size: 18px;
+  color: var(--text);
+  background: transparent;
+  border: 3px solid var(--accent);
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+}
+
+#intro-start:hover {
+  background: var(--accent);
+  color: #10141f;
+}
+
+#intro .intro-keys {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+#intro.hidden,
+[hidden] {
+  display: none !important;
+}
