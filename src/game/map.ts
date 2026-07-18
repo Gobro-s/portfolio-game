@@ -1,40 +1,62 @@
 import { TILE } from "./sprites";
 import { exhibits, infoDesk, aiLab, type Exhibit } from "../data/content";
 
-// '#' 벽, '.' 바닥, ',' 카펫, 'p' 화분(충돌), 'D' 데스크(충돌)
-// 전시대는 아래 PLACEMENTS에서 타일 좌표로 배치한다(2x2 충돌).
-const ROWS = [
-  "##############################",
-  "#............................#",
-  "#............................#",
-  "#............................#",
-  "#..p......................p..#",
-  "#............................#",
-  "#............................#",
-  "#.............,,.............#",
-  "#.............,,.............#",
-  "#............................#",
-  "#............................#",
-  "#............................#",
-  "#.............,,.............#",
-  "#.............,,.............#",
-  "#..p.......DDDDDDDD.......p..#",
-  "#..........D......D..........#",
-  "#.............,,.............#",
-  "#.............,,.............#",
-  "#.............,,.............#",
-  "##############,,##############",
-];
+// 서울로봇인공지능과학관(RAIM, 창동) 모티브 — 구형 쉘 건물의 단면을 타원 홀로 옮겼다.
+// 타원 안쪽은 전시 홀, 테두리는 샴페인 메탈 패널 쉘, 그 바깥은 밤하늘(보이드).
+// '#' 벽(쉘 패널), '.' 바닥, ',' 카펫 런너, 'p' 화분, 'D' 데스크, ' ' 보이드
 
-export const MAP_W = ROWS[0].length;
-export const MAP_H = ROWS.length;
+export const MAP_W = 32;
+export const MAP_H = 21;
+
+const CX = 16;
+const CY = 10;
+const RX = 14.8;
+const RY = 9.6;
+
+export const HALL_CENTER: [number, number] = [CX * TILE, CY * TILE];
+
+function genRows(): string[] {
+  const out: string[][] = [];
+  for (let y = 0; y < MAP_H; y++) {
+    const row: string[] = [];
+    for (let x = 0; x < MAP_W; x++) {
+      const dx = (x + 0.5 - CX) / RX;
+      const dy = (y + 0.5 - CY) / RY;
+      const d = dx * dx + dy * dy;
+      row.push(d <= 1 ? "." : d <= 1.5 ? "#" : " ");
+    }
+    out.push(row);
+  }
+  // 남쪽 입구 통로 — 카펫 런너가 쉘을 뚫고 들어온다
+  for (let y = 16; y < MAP_H; y++) {
+    for (const x of [15, 16]) out[y][x] = ",";
+    for (const x of [14, 17]) {
+      if (out[y][x] !== ".") out[y][x] = "#";
+    }
+  }
+  // 안내 데스크 (입구 정면)
+  for (let x = 13; x <= 18; x++) out[14][x] = "D";
+  out[15][13] = "D";
+  out[15][18] = "D";
+  // 화분
+  for (const [px, py] of [
+    [7, 5],
+    [24, 5],
+    [6, 13],
+    [25, 13],
+  ] as const) {
+    out[py][px] = "p";
+  }
+  return out.map((r) => r.join(""));
+}
+
+const ROWS = genRows();
+export const rows = ROWS;
 
 export function tileAt(tx: number, ty: number): string {
   if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return "#";
   return ROWS[ty][tx];
 }
-
-export const rows = ROWS;
 
 export type Interactable = {
   exhibit: Exhibit;
@@ -43,25 +65,24 @@ export type Interactable = {
   kind: "pedestal" | "desk";
 };
 
-// 전시대 배치: 위쪽 3개(02·03·04 시대순), 중단 양쪽(05·06), 중앙(AI 실험실)
+// 전시대 배치: 상단 아치를 따라 3개(시대순), 중단 양쪽 2개, 중앙 코어(AI 실험실)
 export const PLACEMENTS: Interactable[] = [
-  { exhibit: exhibits.find((e) => e.id === "open-the-door")!, tx: 5, ty: 2, kind: "pedestal" },
-  { exhibit: exhibits.find((e) => e.id === "haruman")!, tx: 14, ty: 2, kind: "pedestal" },
-  { exhibit: exhibits.find((e) => e.id === "voda")!, tx: 23, ty: 2, kind: "pedestal" },
+  { exhibit: exhibits.find((e) => e.id === "open-the-door")!, tx: 8, ty: 3, kind: "pedestal" },
+  { exhibit: exhibits.find((e) => e.id === "haruman")!, tx: 15, ty: 2, kind: "pedestal" },
+  { exhibit: exhibits.find((e) => e.id === "voda")!, tx: 22, ty: 3, kind: "pedestal" },
   { exhibit: exhibits.find((e) => e.id === "raim")!, tx: 5, ty: 9, kind: "pedestal" },
-  { exhibit: exhibits.find((e) => e.id === "robotics-reservation")!, tx: 23, ty: 9, kind: "pedestal" },
-  { exhibit: aiLab, tx: 14, ty: 9, kind: "pedestal" },
+  { exhibit: exhibits.find((e) => e.id === "robotics-reservation")!, tx: 25, ty: 9, kind: "pedestal" },
+  { exhibit: aiLab, tx: 15, ty: 8, kind: "pedestal" },
   { exhibit: infoDesk, tx: 13, ty: 14, kind: "desk" },
 ];
 
 // 천장 조명이 바닥에 드리우는 빛 웅덩이 (타일 좌표 중심)
 export const LIGHT_POOLS: [number, number][] = [
-  [8, 5],
-  [15, 5],
+  [9, 5],
   [22, 5],
   [8, 12],
-  [22, 12],
-  [15, 17],
+  [23, 12],
+  [16, 12],
 ];
 
 function pedestalSolid(tx: number, ty: number): boolean {
@@ -72,7 +93,7 @@ function pedestalSolid(tx: number, ty: number): boolean {
 
 export function isSolidTile(tx: number, ty: number): boolean {
   const t = tileAt(tx, ty);
-  if (t === "#" || t === "p" || t === "D") return true;
+  if (t === "#" || t === "p" || t === "D" || t === " ") return true;
   return pedestalSolid(tx, ty);
 }
 
@@ -95,8 +116,8 @@ export function nearestInteractable(cx: number, cy: number): Interactable | null
   let best: Interactable | null = null;
   let bestDist = Infinity;
   for (const p of PLACEMENTS) {
-    const w = p.kind === "desk" ? 8 : 2;
-    const objX = (p.tx + (p.kind === "desk" ? 2 : 1)) * TILE;
+    const w = p.kind === "desk" ? 6 : 2;
+    const objX = (p.tx + (p.kind === "desk" ? 3 : 1)) * TILE;
     const objY = (p.ty + 1) * TILE;
     const dx = cx - objX;
     const dy = cy - objY;

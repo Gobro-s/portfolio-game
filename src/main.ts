@@ -12,6 +12,7 @@ import {
   MAP_H,
   PLACEMENTS,
   LIGHT_POOLS,
+  HALL_CENTER,
   canMove,
   nearestInteractable,
 } from "./game/map";
@@ -54,8 +55,8 @@ const screenFx = new Particles();
 // ---------- 상태 ----------
 
 const player = {
-  x: 14.5 * TILE,
-  y: 16.5 * TILE,
+  x: 16 * TILE,
+  y: 18.5 * TILE,
   dir: "up" as Dir,
   moving: false,
   animTime: 0,
@@ -236,18 +237,46 @@ function draw(): void {
   ctx.scale(scale, scale);
   ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
 
-  // 타일 (바닥 변형은 좌표 해시로 결정)
+  // 타일 (바닥·벽 변형은 좌표 해시로 결정)
   for (let ty = 0; ty < MAP_H; ty++) {
     for (let tx = 0; tx < MAP_W; tx++) {
       const t = rows[ty][tx];
+      const hash = (tx * 31 + ty * 17) % 23;
+
+      // 보이드: 쉘 바깥 밤하늘 + 별
+      if (t === " ") {
+        ctx.fillStyle = "#0a0e18";
+        ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+        if (hash % 5 === 0) {
+          const tw = 0.35 + 0.35 * Math.sin(time * 1.8 + hash);
+          ctx.fillStyle = `rgba(220,230,255,${tw})`;
+          ctx.fillRect(tx * TILE + (hash % 13), ty * TILE + ((hash * 7) % 13), 1, 1);
+        }
+        continue;
+      }
+
       let img = tiles[t] ?? tiles["."];
       if (t === ".") {
-        const hash = (tx * 31 + ty * 17) % 23;
         if (hash === 3) img = tiles["fA"];
         else if (hash === 11) img = tiles["fB"];
+      } else if (t === "#") {
+        // 실제 RAIM처럼 패널마다 이음새가 다르다
+        img = hash % 3 === 0 ? tiles["#B"] : hash % 3 === 1 ? tiles["#C"] : tiles["#"];
       }
       if (t !== "." && t !== "#") ctx.drawImage(tiles["."], tx * TILE, ty * TILE);
       ctx.drawImage(img, tx * TILE, ty * TILE);
+    }
+  }
+
+  // 중앙 전시 터널을 감싸는 동심원 링 — 구형 건물의 순환 동선 모티브
+  {
+    const [hx, hy] = HALL_CENTER;
+    ctx.strokeStyle = "rgba(150,170,220,0.06)";
+    ctx.lineWidth = 1;
+    for (const r of [3.2, 5.4, 7.6]) {
+      ctx.beginPath();
+      ctx.arc(hx, hy, r * TILE, 0, Math.PI * 2);
+      ctx.stroke();
     }
   }
 
@@ -263,11 +292,11 @@ function draw(): void {
     ctx.fillRect(cx - TILE * 2.4, cy - TILE * 2.4, TILE * 4.8, TILE * 4.8);
   }
 
-  // 벽 배너 (상단 전시대 컬러)
+  // 전시대 뒤에 걸린 컬러 배너 (상단 아치 전시대)
   for (const p of PLACEMENTS) {
     const banner = bannerSprites.get(p.exhibit.id);
     if (!banner) continue;
-    ctx.drawImage(banner, (p.tx + 1) * TILE - 7, -6);
+    ctx.drawImage(banner, (p.tx + 1) * TILE - 7, p.ty * TILE - 26);
   }
 
   // y 정렬 painter's algorithm — 전시대·NPC·플레이어
@@ -336,11 +365,13 @@ function draw(): void {
 
   worldFx.draw(ctx);
 
-  // 데스크 라벨
+  // 데스크·입구 라벨
   ctx.font = "8px Galmuri9, monospace";
   ctx.textAlign = "center";
   ctx.fillStyle = "#9db4ff";
-  ctx.fillText("INFO", 15 * TILE, 14 * TILE - 4);
+  ctx.fillText("INFO", 16 * TILE, 14 * TILE - 6);
+  ctx.fillStyle = "rgba(232,223,198,0.5)";
+  ctx.fillText("R A I M", 16 * TILE, 19.8 * TILE);
 
   ctx.restore();
 
@@ -364,6 +395,72 @@ function hexWithAlpha(hex: string, alpha: number): string {
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
   return `rgba(${r},${g},${b},${Math.max(0, alpha)})`;
+}
+
+// ---------- 인트로 아트: 구형 쉘 건물 (RAIM 모티브) ----------
+
+function drawIntroArt(): void {
+  const c = document.getElementById("intro-art") as HTMLCanvasElement | null;
+  if (!c) return;
+  const g = c.getContext("2d")!;
+  g.imageSmoothingEnabled = false;
+  const W = c.width;
+  const H = c.height;
+
+  // 밤하늘 + 별
+  g.fillStyle = "#0d1322";
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) {
+    const sx = (i * 37 + 11) % W;
+    const sy = (i * 23 + 5) % 60;
+    g.fillStyle = i % 3 === 0 ? "rgba(220,230,255,0.9)" : "rgba(220,230,255,0.4)";
+    g.fillRect(sx, sy, 1, 1);
+  }
+
+  // 지면
+  g.fillStyle = "#131a2b";
+  g.fillRect(0, 68, W, H - 68);
+  g.fillStyle = "rgba(0,0,0,0.5)";
+  g.beginPath();
+  g.ellipse(60, 70, 34, 5, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // 구형 쉘 — 샴페인 메탈
+  const grad = g.createRadialGradient(50, 26, 5, 60, 40, 36);
+  grad.addColorStop(0, "#f4ecd6");
+  grad.addColorStop(0.55, "#c9bda0");
+  grad.addColorStop(1, "#7d7359");
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(60, 40, 31, 0, Math.PI * 2);
+  g.fill();
+
+  // 이중곡면 패널 이음새 — 위도·경도 아크
+  g.strokeStyle = "rgba(90,82,64,0.45)";
+  g.lineWidth = 1;
+  for (const ry of [8, 17, 25]) {
+    g.beginPath();
+    g.ellipse(60, 40, 30, ry, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+  for (const rx of [10, 20]) {
+    g.beginPath();
+    g.ellipse(60, 40, rx, 30, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+
+  // 하늘 반사 하이라이트
+  g.strokeStyle = "rgba(210,225,255,0.5)";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(60, 40, 26, Math.PI * 1.15, Math.PI * 1.55);
+  g.stroke();
+
+  // 입구
+  g.fillStyle = "#10141f";
+  g.fillRect(54, 60, 12, 11);
+  g.fillStyle = "rgba(91,124,255,0.8)";
+  g.fillRect(54, 60, 12, 1);
 }
 
 // ---------- 루프 ----------
@@ -423,6 +520,7 @@ window.addEventListener("keydown", () => {
 });
 
 updateProgress();
+drawIntroArt();
 document.fonts?.ready.then(() => {
   if (started) draw();
 });

@@ -32,10 +32,10 @@ const PALETTES = [
 ];
 
 const SPAWNS: [number, number][] = [
-  [9, 6],
-  [20, 6],
-  [9, 12],
-  [20, 12],
+  [10, 7],
+  [21, 7],
+  [10, 13],
+  [21, 13],
 ];
 
 export function createNpcs(): Npc[] {

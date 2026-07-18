@@ -179,25 +179,36 @@ export function buildTiles(): Record<string, HTMLCanvasElement> {
     tiles["fB"] = c;
   }
 
-  // 벽: 패널 라인이 있는 네이비 블록
-  {
+  // 벽: 서울로봇인공지능과학관(RAIM)의 샴페인 메탈 쉘 패널.
+  // 실제 건물의 3,422장 패널이 전부 다른 형상인 것처럼, 이음새가 다른 3가지 변형을 만든다.
+  const makeShellTile = (seams: [number, number][]): HTMLCanvasElement => {
     const [c, ctx] = makeCanvas(TILE, TILE);
-    ctx.fillStyle = "#141c30";
+    ctx.fillStyle = "#b9ad93";
     ctx.fillRect(0, 0, TILE, TILE);
-    ctx.fillStyle = "#31406b";
-    ctx.fillRect(0, 0, TILE, 4);
-    ctx.fillStyle = "#1c2540";
-    ctx.fillRect(0, 4, TILE, 2);
-    ctx.fillStyle = "#182138";
-    ctx.fillRect(0, 8, TILE, 1);
-    ctx.fillRect(0, 12, TILE, 1);
-    ctx.fillStyle = "#223052";
-    ctx.fillRect(0, 6, 1, TILE - 6);
-    ctx.fillRect(8, 6, 1, TILE - 6);
-    ctx.fillStyle = "#0e1424";
+    ctx.fillStyle = "#e8dfc6";
+    ctx.fillRect(0, 0, TILE, 3);
+    ctx.fillStyle = "#cfc3a8";
+    ctx.fillRect(0, 3, TILE, 2);
+    ctx.fillStyle = "#a3987e";
+    ctx.fillRect(0, 10, TILE, 3);
+    ctx.fillStyle = "#877d66";
+    ctx.fillRect(0, 13, TILE, 1);
+    ctx.fillStyle = "#4a4436";
     ctx.fillRect(0, TILE - 2, TILE, 2);
-    tiles["#"] = c;
-  }
+    // 패널 이음새 (변형마다 위치가 다르다)
+    ctx.fillStyle = "#8e846c";
+    for (const [sx, sy] of seams) {
+      ctx.fillRect(sx, sy, 1, TILE - sy - 2);
+      ctx.fillRect(0, sy + 3, TILE, 1);
+    }
+    // 반사 하이라이트 점
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.fillRect(seams[0][0] + 2, 1, 2, 1);
+    return c;
+  };
+  tiles["#"] = makeShellTile([[5, 5]]);
+  tiles["#B"] = makeShellTile([[10, 6]]);
+  tiles["#C"] = makeShellTile([[3, 7], [12, 5]]);
 
   // 카펫: 입구에서 이어지는 코발트 러너
   {
