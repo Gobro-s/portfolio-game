@@ -55,9 +55,72 @@ body {
   color: var(--text);
 }
 
+#hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+#hud-progress {
+  font-size: 13px;
+  color: #ffd84d;
+  background: rgba(16, 20, 31, 0.75);
+  border: 2px solid var(--line);
+  padding: 4px 10px;
+}
+
+#mute-btn {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--line);
+  background: rgba(16, 20, 31, 0.75);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#mute-btn.muted {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+
 #hud-hint {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: 12px;
   color: var(--dim);
+  pointer-events: none;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+#toast {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(16, 20, 31, 0.92);
+  border: 2px solid #ffd84d;
+  color: #ffd84d;
+  padding: 8px 16px;
+  font-size: 13px;
+  pointer-events: none;
+  animation: toast-pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 15;
+}
+
+@keyframes toast-pop {
+  from {
+    transform: translateX(-50%) translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
 }
 
 #prompt {
@@ -71,6 +134,18 @@ body {
   font-size: 14px;
   pointer-events: none;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+  animation: prompt-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes prompt-pop {
+  from {
+    transform: translateX(-50%) translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
 }
 
 /* ---------- 터치 UI ---------- */
@@ -130,7 +205,19 @@ body {
   z-index: 20;
 }
 
+@keyframes panel-in {
+  from {
+    transform: translateY(14px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 #panel {
+  animation: panel-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   width: min(560px, 100%);
   max-height: min(78vh, 640px);
   overflow-y: auto;
@@ -279,6 +366,83 @@ body {
   margin-top: 6px;
   font-size: 12px;
   color: var(--dim);
+}
+
+/* ---------- 엔딩 ---------- */
+#ending {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 8, 14, 0.78);
+}
+
+#ending-box {
+  width: min(480px, 100%);
+  background: var(--panel);
+  border: 3px solid #ffd84d;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45);
+  padding: 26px 26px 24px;
+  text-align: center;
+  animation: panel-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#ending-box .ending-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #ffd84d;
+}
+
+#ending-box h2 {
+  margin-top: 10px;
+  font-size: 32px;
+}
+
+#ending-box .ending-desc {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--dim);
+}
+
+#ending-box .ending-links {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#ending-box .ending-links a {
+  padding: 9px 16px;
+  border: 2px solid #ffd84d;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+#ending-box .ending-links a:hover {
+  background: #ffd84d;
+  color: #10141f;
+}
+
+#ending-close {
+  margin-top: 16px;
+  padding: 9px 18px;
+  background: transparent;
+  border: 2px solid var(--line);
+  color: var(--dim);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#ending-close:hover {
+  border-color: var(--text);
+  color: var(--text);
 }
 
 #intro.hidden,

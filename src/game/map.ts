@@ -54,6 +54,16 @@ export const PLACEMENTS: Interactable[] = [
   { exhibit: infoDesk, tx: 13, ty: 14, kind: "desk" },
 ];
 
+// 천장 조명이 바닥에 드리우는 빛 웅덩이 (타일 좌표 중심)
+export const LIGHT_POOLS: [number, number][] = [
+  [8, 5],
+  [15, 5],
+  [22, 5],
+  [8, 12],
+  [22, 12],
+  [15, 17],
+];
+
 function pedestalSolid(tx: number, ty: number): boolean {
   return PLACEMENTS.some(
     (p) => p.kind === "pedestal" && tx >= p.tx && tx < p.tx + 2 && ty >= p.ty && ty < p.ty + 2,

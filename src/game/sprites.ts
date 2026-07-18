@@ -37,6 +37,11 @@ const ROBOT_PALETTE: Record<string, string> = {
   t: "#20283c", // 바퀴
 };
 
+// NPC 관람객 로봇 — 몸체 색만 갈아입힌다
+export function npcPalette(body: string, shade: string, visor: string): Record<string, string> {
+  return { ...ROBOT_PALETTE, b: body, B: shade, v: visor };
+}
+
 // 정면 (아래 방향) — 2프레임
 const ROBOT_DOWN_0 = [
   "......yy......",
@@ -121,13 +126,17 @@ function flip(c: HTMLCanvasElement): HTMLCanvasElement {
 
 export type Dir = "down" | "up" | "left" | "right";
 
-export function buildPlayerSprites(): Record<Dir, HTMLCanvasElement[]> {
-  const down = [parseSprite(ROBOT_DOWN_0, ROBOT_PALETTE), parseSprite(ROBOT_DOWN_1, ROBOT_PALETTE)];
-  const up = [parseSprite(ROBOT_UP_0, ROBOT_PALETTE), parseSprite(ROBOT_UP_1, ROBOT_PALETTE)];
-  const right = [parseSprite(ROBOT_SIDE_0, ROBOT_PALETTE), parseSprite(ROBOT_SIDE_1, ROBOT_PALETTE)];
+export function buildRobotSprites(
+  palette: Record<string, string> = ROBOT_PALETTE,
+): Record<Dir, HTMLCanvasElement[]> {
+  const down = [parseSprite(ROBOT_DOWN_0, palette), parseSprite(ROBOT_DOWN_1, palette)];
+  const up = [parseSprite(ROBOT_UP_0, palette), parseSprite(ROBOT_UP_1, palette)];
+  const right = [parseSprite(ROBOT_SIDE_0, palette), parseSprite(ROBOT_SIDE_1, palette)];
   const left = right.map(flip);
   return { down, up, left, right };
 }
+
+export const buildPlayerSprites = () => buildRobotSprites();
 
 // ---------- 타일 ----------
 
@@ -148,7 +157,29 @@ export function buildTiles(): Record<string, HTMLCanvasElement> {
     tiles["."] = c;
   }
 
-  // 벽: 상단 하이라이트가 있는 네이비 블록
+  // 바닥 변형 1: 금 간 타일
+  {
+    const [c, ctx] = makeCanvas(TILE, TILE);
+    ctx.drawImage(tiles["."], 0, 0);
+    ctx.fillStyle = "#1d2436";
+    ctx.fillRect(4, 6, 5, 1);
+    ctx.fillRect(8, 7, 1, 4);
+    ctx.fillRect(9, 10, 3, 1);
+    tiles["fA"] = c;
+  }
+
+  // 바닥 변형 2: 환풍 그릴
+  {
+    const [c, ctx] = makeCanvas(TILE, TILE);
+    ctx.drawImage(tiles["."], 0, 0);
+    ctx.fillStyle = "#1a2133";
+    ctx.fillRect(4, 4, 8, 8);
+    ctx.fillStyle = "#2e3a58";
+    for (let i = 0; i < 4; i++) ctx.fillRect(5, 5 + i * 2, 6, 1);
+    tiles["fB"] = c;
+  }
+
+  // 벽: 패널 라인이 있는 네이비 블록
   {
     const [c, ctx] = makeCanvas(TILE, TILE);
     ctx.fillStyle = "#141c30";
@@ -157,6 +188,12 @@ export function buildTiles(): Record<string, HTMLCanvasElement> {
     ctx.fillRect(0, 0, TILE, 4);
     ctx.fillStyle = "#1c2540";
     ctx.fillRect(0, 4, TILE, 2);
+    ctx.fillStyle = "#182138";
+    ctx.fillRect(0, 8, TILE, 1);
+    ctx.fillRect(0, 12, TILE, 1);
+    ctx.fillStyle = "#223052";
+    ctx.fillRect(0, 6, 1, TILE - 6);
+    ctx.fillRect(8, 6, 1, TILE - 6);
     ctx.fillStyle = "#0e1424";
     ctx.fillRect(0, TILE - 2, TILE, 2);
     tiles["#"] = c;
@@ -205,6 +242,29 @@ export function buildTiles(): Record<string, HTMLCanvasElement> {
   }
 
   return tiles;
+}
+
+// 벽에 거는 전시 배너 (프로젝트 컬러)
+export function buildBanner(color: string): HTMLCanvasElement {
+  const [c, ctx] = makeCanvas(14, 22);
+  ctx.fillStyle = "#4a577a";
+  ctx.fillRect(1, 0, 12, 2);
+  ctx.fillStyle = color;
+  ctx.fillRect(2, 2, 10, 16);
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(2, 2, 10, 3);
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.fillRect(4, 7, 6, 1);
+  ctx.fillRect(4, 10, 6, 1);
+  ctx.fillRect(4, 13, 4, 1);
+  // 제비꼬리
+  ctx.clearRect(2, 18, 3, 4);
+  ctx.clearRect(9, 18, 3, 4);
+  ctx.fillStyle = color;
+  ctx.fillRect(2, 18, 3, 2);
+  ctx.fillRect(9, 18, 3, 2);
+  ctx.fillRect(5, 18, 4, 4);
+  return c;
 }
 
 // 전시대(2x2 타일)를 전시 컬러로 그린다 — 받침 + 홀로그램 구슬

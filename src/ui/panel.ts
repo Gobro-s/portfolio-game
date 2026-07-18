@@ -6,6 +6,11 @@ const backdrop = () => document.getElementById("panel-backdrop")!;
 const panel = () => document.getElementById("panel")!;
 
 let open = false;
+let onCloseCb: (() => void) | null = null;
+
+export function setOnPanelClose(cb: () => void): void {
+  onCloseCb = cb;
+}
 
 export function isPanelOpen(): boolean {
   return open;
@@ -73,8 +78,10 @@ export function openPanel(ex: Exhibit): void {
 }
 
 export function closePanel(): void {
+  if (!open) return;
   backdrop().hidden = true;
   open = false;
+  onCloseCb?.();
 }
 
 export function initPanel(): void {
