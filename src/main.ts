@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { exhibits, infoDesk, aiLab, type Exhibit } from "./data/content";
 import { initInput, initTouch, readInput } from "./game/input";
 import { initPanel, isPanelOpen, openPanel, closePanel, setOnPanelClose } from "./ui/panel";
@@ -265,12 +269,30 @@ function showEnding(): void {
   ended = true;
 }
 
+// ---------- 후처리(블룸) ----------
+// 톤매핑·환경맵·포그는 위에서 이미 켜져 있고, 유일하게 빠져 있던 게 블룸이다.
+// emissive 크리스탈·게이트·로봇 바이저/팁이 실제로 "번져 빛나" 보이게 하는 핵심.
+// RenderPass → Bloom → OutputPass 순서는 three.js 공식 unreal-bloom 예제 그대로다
+// (톤매핑·색공간 변환은 마지막 OutputPass가 renderer.toneMapping을 읽어 처리).
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+// ponytail: 밝기 튜닝 3값 — 강도·번짐반경·문턱. 너무 뿌옇게 번지면 strength↓ 또는 threshold↑.
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.75, // strength
+  0.5, // radius
+  0.72, // threshold — 이 밝기 위 픽셀만 번진다(어두운 밤 배경은 그대로 유지)
+);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
 // ---------- 크기 ----------
 
 function resize(): void {
   const w = window.innerWidth;
   const h = window.innerHeight;
   renderer.setSize(w, h);
+  composer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   fxCanvas.width = w;
@@ -427,7 +449,7 @@ function update(dt: number): void {
     camera.lookAt(robot.position.x, 1.4, robot.position.z);
   }
 
-  renderer.render(scene, camera);
+  composer.render();
 
   // 색종이 오버레이
   fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
